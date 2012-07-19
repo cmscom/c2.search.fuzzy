@@ -1,8 +1,19 @@
 <configure
     xmlns="http://namespaces.zope.org/zope"
     xmlns:five="http://namespaces.zope.org/five"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
     i18n_domain="c2.search.fuzzy">
 
-  <five:registerPackage package="." initialize=".initialize" />
+    <five:registerPackage package="." initialize=".initialize" />
 
+    <include package=".browser" />
+
+
+    <genericsetup:registerProfile
+            name="default"
+            title="c2.search.fuzzy"
+            directory="profiles/default"
+            description="Extension profile for c2.search.fuzzy."
+            provides="Products.GenericSetup.interfaces.EXTENSION"
+            />
 </configure>

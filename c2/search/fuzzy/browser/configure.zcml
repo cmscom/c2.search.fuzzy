@@ -1,0 +1,13 @@
+<configure
+        xmlns="http://namespaces.zope.org/zope"
+        xmlns:browser="http://namespaces.zope.org/browser"
+        i18n_domain="c2.search.fuzzy">
+
+    <browser:page
+            name="fuzzy-search"
+            for="*"
+            class=".fuzzy_search.FuzzySearch"
+            permission="zope2.View" />
+
+
+</configure>
