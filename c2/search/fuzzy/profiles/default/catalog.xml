@@ -23,4 +23,7 @@
         <extra name="index_type" value="Okapi BM25 Rank"/>
         <extra name="lexicon_id" value="mecab_yomi_lexicon"/>
     </index>
+
+    <column value="SearchableTextForFuzzy">
+    </column>
 </object>

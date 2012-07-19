@@ -7,6 +7,7 @@ from Products.CMFCore.utils import getToolByName
 
 import MeCab
 import c2.splitter.mecabja.mecab
+from c2.search.fuzzy.StringMatcher import StringMatcher
 
 class FuzzySearch(BrowserView):
     """
@@ -44,3 +45,12 @@ class FuzzySearch(BrowserView):
         get_wakati_only_part = c2.splitter.mecabja.mecab.get_wakati_only_part
         return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=["名詞", "動詞"])
 
+    def get_levenshtein_dist(self):
+        s1 = "abc"
+        s2 = "abd1"
+        if not isinstance(s1, unicode):
+            s1 = s1.decode('utf-8')
+        if not isinstance(s2, unicode):
+            s2 = s2.decode('utf-8')
+        sm = StringMatcher(seq1=s1, seq2=s2)
+        return sm.distance()
