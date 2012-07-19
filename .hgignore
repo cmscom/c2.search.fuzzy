@@ -1,0 +1,19 @@
+syntax: glob
+*~
+*.pyc
+*.pyo
+dist/*
+build/*
+c2.search.fuzzy.egg-info/*
+*.egg
+.semantic.cache
+.DS_Store
+TAGS
+.DS_Store
+.svn
+.hg
+.hgsvn
+.as2proj
+.as3proj
+Thumbs.db
+
