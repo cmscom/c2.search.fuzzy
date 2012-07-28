@@ -7,7 +7,10 @@ from Products.CMFCore.utils import getToolByName
 
 import MeCab
 import c2.splitter.mecabja.mecab
+from c2.splitter.mecabja.mecab import get_wakati_only_part
 from c2.search.fuzzy.StringMatcher import StringMatcher
+from c2.search.fuzzy.automata import Matcher, find_all_matches
+
 
 class FuzzySearch(BrowserView):
     """
@@ -17,6 +20,7 @@ class FuzzySearch(BrowserView):
     def __init__(self, context, request):
         """
         """
+        self.context = context
         self.request = request
         self.catalog = getToolByName(context, "portal_catalog")
         super(FuzzySearch, self).__init__(context, request)
@@ -54,3 +58,22 @@ class FuzzySearch(BrowserView):
             s2 = s2.decode('utf-8')
         sm = StringMatcher(seq1=s1, seq2=s2)
         return sm.distance()
+
+    def _get_near_word(self, s, k=1):
+        if not isinstance(s, unicode):
+            s = s.decode('utf-8')
+        tool = getToolByName(self.context, 'words_for_fuzzy')
+        words = tool.get_all()
+        m = Matcher(words)
+        li = list(find_all_matches(s, k, m))
+#        print li
+        return li
+
+    def get_near(self):
+        s = self.request.form.get('search_text')
+        if not isinstance(s, unicode):
+            s = s.decode('utf-8')
+        part_adaptor = MeCab.Tagger()
+        ss = get_wakati_only_part(s, adaptor=part_adaptor,
+                                part=["名詞", "動詞"])
+        return self._get_near_word(list(ss)[0][1]) #TODO: 2 words
