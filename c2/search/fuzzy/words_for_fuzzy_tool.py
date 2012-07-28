@@ -30,11 +30,11 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
     def add(self, y, x):
         assert isinstance(x, unicode)
         assert isinstance(y, unicode)
-        if len(y) < 2: # ignore if less than 2 character
+        if len(y) < 2: # ignore if less than 3 character
             return None
         words_tuple = self.words
-        words = [w for w, l in words_tuple]
-        if y not in words:
+#        words = [w for w, l in words_tuple]
+        if y not in self.get_all_yomi():
             bisect.insort_left(words_tuple, (y, set([x])))
             self._p_changed = True
         else:
@@ -50,9 +50,13 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
         self.words = []
         self._p_changed = True
 
-    def get_all(self):
+    def get_all_yomi(self):
         words = list(y for y, li in self.words) # TODO: list ok?
         return words
+
+    def get_all_dic(self):
+        words = self.words
+        return dict((y, k) for y, k in words)
 
     def get_index(self, x):
         words = self.words

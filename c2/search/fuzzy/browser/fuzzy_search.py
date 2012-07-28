@@ -23,24 +23,25 @@ class FuzzySearch(BrowserView):
         self.context = context
         self.request = request
         self.catalog = getToolByName(context, "portal_catalog")
+        self.fuzzy_tool = getToolByName(self.context, 'words_for_fuzzy')
         super(FuzzySearch, self).__init__(context, request)
 
     def __call__(self, *args, **kw):
         return self.template()
 
-    def get_fuzzy_result(self):
-        text = self.request.form.get('search_text', None)
-        if not text:
-            return []
-        items = self.catalog(SearchableTextForFuzzy=text)
-        return items
-
-    def get_yomi_result(self):
-        text = self.request.form.get('search_text', None)
-        if not text:
-            return []
-        items = self.catalog(SearchableTextForYomi=text)
-        return items
+#    def get_fuzzy_result(self):
+#        text = self.request.form.get('search_text', None)
+#        if not text:
+#            return []
+#        items = self.catalog(SearchableTextForFuzzy=text)
+#        return items
+#
+#    def get_yomi_result(self):
+#        text = self.request.form.get('search_text', None)
+#        if not text:
+#            return []
+#        items = self.catalog(SearchableTextForYomi=text)
+#        return items
 
     def get_keitaiso(self):
         text = self.request.form.get('search_text', None)
@@ -49,25 +50,22 @@ class FuzzySearch(BrowserView):
         get_wakati_only_part = c2.splitter.mecabja.mecab.get_wakati_only_part
         return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=["名詞", "動詞"])
 
-    def get_levenshtein_dist(self):
-        s1 = "abc"
-        s2 = "abd1"
-        if not isinstance(s1, unicode):
-            s1 = s1.decode('utf-8')
-        if not isinstance(s2, unicode):
-            s2 = s2.decode('utf-8')
-        sm = StringMatcher(seq1=s1, seq2=s2)
-        return sm.distance()
+#    def get_levenshtein_dist(self):
+#        s1 = "abc"
+#        s2 = "abd1"
+#        if not isinstance(s1, unicode):
+#            s1 = s1.decode('utf-8')
+#        if not isinstance(s2, unicode):
+#            s2 = s2.decode('utf-8')
+#        sm = StringMatcher(seq1=s1, seq2=s2)
+#        return sm.distance()
 
     def _get_near_word(self, s, k=1):
         if not isinstance(s, unicode):
             s = s.decode('utf-8')
-        tool = getToolByName(self.context, 'words_for_fuzzy')
-        words = tool.get_all()
+        words = self.fuzzy_tool.get_all_yomi()
         m = Matcher(words)
-        li = list(find_all_matches(s, k, m))
-#        print li
-        return li
+        return find_all_matches(s, k, m)
 
     def get_near(self):
         s = self.request.form.get('search_text')
@@ -76,4 +74,8 @@ class FuzzySearch(BrowserView):
         part_adaptor = MeCab.Tagger()
         ss = get_wakati_only_part(s, adaptor=part_adaptor,
                                 part=["名詞", "動詞"])
-        return self._get_near_word(list(ss)[0][1]) #TODO: 2 words
+        for k, y in ss:
+            for yomi in self._get_near_word(y):
+                for word in self.fuzzy_tool.get_all_dic().get(yomi, []):
+                    if word:
+                        yield word

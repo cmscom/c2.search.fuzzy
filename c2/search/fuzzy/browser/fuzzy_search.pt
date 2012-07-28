@@ -15,7 +15,7 @@
                 <h1 class="documentFirstHeading">Fuzzy Search Result</h1>
             </div>
 
-            <div tal:content="view/get_levenshtein_dist" />
+            <!--<div tal:content="view/get_levenshtein_dist" />-->
 
             <div>
                 <form action="fuzzy-search" method="GET">
