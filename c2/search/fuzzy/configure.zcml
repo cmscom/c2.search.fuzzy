@@ -2,6 +2,7 @@
     xmlns="http://namespaces.zope.org/zope"
     xmlns:five="http://namespaces.zope.org/five"
     xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    xmlns:zcml="http://namespaces.zope.org/zcml"
     i18n_domain="c2.search.fuzzy">
 
     <five:registerPackage package="." initialize=".initialize" />
@@ -16,4 +17,12 @@
             description="Extension profile for c2.search.fuzzy."
             provides="Products.GenericSetup.interfaces.EXTENSION"
             />
+
+    <subscriber
+         zcml:condition="installed zope.lifecycleevent"
+         for="Products.ATContentTypes.interfaces.interfaces.IATContentType
+              zope.lifecycleevent.IObjectModifiedEvent"
+         handler=".events.words_store_for_fuzzy_search"
+            />
+
 </configure>

@@ -33,7 +33,6 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
         if len(y) < 2: # ignore if less than 3 character
             return None
         words_tuple = self.words
-#        words = [w for w, l in words_tuple]
         if y not in self.get_all_yomi():
             bisect.insort_left(words_tuple, (y, set([x])))
             self._p_changed = True
@@ -82,22 +81,32 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
 
     def _get_all_indexes_text(self):
         catalog = getToolByName(self, "portal_catalog")
-        items = catalog(portal_type="Document")
+        items = catalog()
         for item in items:
             obj = item.getObject()
-            text = obj.SearchableText()
-            yield text
+            try:
+                text = obj.SearchableText()
+                yield text
+            except AttributeError:
+                pass
 
     def _get_indexes_data(self):
         for text in self._get_all_indexes_text():
             yield self._process(text)
 
-    def rebuild(self):
-        self.remove()
-        index_data = self._get_indexes_data()
+    def _add_index(self, index_data):
         for texts in index_data:
             for yomi, word in texts:
                 self.add(yomi, word)
+
+    def add_index_form_text(self, text):
+        for yomi, word in self._process(text):
+            self.add(yomi, word)
+
+    def rebuild(self):
+        self.remove()
+        index_data = self._get_indexes_data()
+        self._add_index(index_data)
 
 
 InitializeClass(WordsForFuzzy)
