@@ -1,7 +1,7 @@
 from Levenshtein import *
 from warnings import warn
 
-class StringMatcher:
+class StringMatcher(object):
     """A SequenceMatcher-like class built on the top of Levenshtein"""
 
     def _reset_cache(self):
