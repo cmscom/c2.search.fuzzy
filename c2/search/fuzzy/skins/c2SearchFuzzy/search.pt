@@ -70,26 +70,29 @@
         </form>
 
 
-        <div>Fuzzy Search Suggestion: <span id="fuzzy-search-suggestion"></span></div>
+        <div class="fuzzySuggestion" i18n:translate="fuzzy_search_suggestion">Fuzzy Search Suggestion:
+                <span id="fuzzy-search-suggestion"></span>
+        </div>
 
 <input id="base_url_for_fuzzy" type="hidden" value="" tal:attributes="value portal_url"/>
 <script type="text/javascript">
-    var base_url = $("#base_url_for_fuzzy").val()
+    var base_url = $("#base_url_for_fuzzy").val();
+    var search_text = $("#content-core form .searchPage").val();
     function set_fuzzy_link(d) {
         var suggestion_obj = $("#fuzzy-search-suggestion");
         var result_list = d['s']
         for (i = 0; i < result_list.length; i++){
-             var result = result_list[i]
-             var search_url = base_url + "/search?SearchableText=" + result
-             suggestion_obj.append(
-                $("<a>").html(result).attr("href", search_url))
-             suggestion_obj.append(
-                     $("<span>").html("&nbsp;&nbsp;"))
-            }
+            var result = result_list[i]
+            if (search_text != result){
+                var search_url = base_url + "/search?SearchableText=" + result
+                suggestion_obj.append(
+                    $("<a>").html(result).attr("href", search_url))
+                suggestion_obj.append(
+                    $("<span>").html("&nbsp;&nbsp;"))
+            }}
     }
     function get_suggestion() {
         var url = "http://localhost:8080/Plone4/fuzzy-search";
-        var search_text = $("#content-core form .searchPage").val();
         var data = {r_type : 'json', search_text : search_text};
         $.getJSON(url, data, set_fuzzy_link );
     }
