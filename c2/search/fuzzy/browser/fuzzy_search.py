@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # encoding: utf-8
-
+import json
 from Products.Five.browser import BrowserView
 from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
 from Products.CMFCore.utils import getToolByName
@@ -27,6 +27,10 @@ class FuzzySearch(BrowserView):
         super(FuzzySearch, self).__init__(context, request)
 
     def __call__(self, *args, **kw):
+        response_type = self.request.form.get('r_type')
+#        self.base_url = getToolByName(self.context, 'portal_url')()
+        if response_type.lower() == 'json':
+            return self.get_json()
         return self.template()
 
 #    def get_fuzzy_result(self):
@@ -67,15 +71,25 @@ class FuzzySearch(BrowserView):
         m = Matcher(words)
         return find_all_matches(s, k, m)
 
-    def get_near(self):
-        s = self.request.form.get('search_text')
+    def _get_near_main(self, s):
         if not isinstance(s, unicode):
             s = s.decode('utf-8')
         part_adaptor = MeCab.Tagger()
         ss = get_wakati_only_part(s, adaptor=part_adaptor,
-                                part=["名詞", "動詞"])
+            part=["名詞", "動詞"])
         for k, y in ss:
             for yomi in self._get_near_word(y):
                 for word in self.fuzzy_tool.get_all_dic().get(yomi, []):
                     if word:
                         yield word
+
+    def get_near(self):
+        s = self.request.form.get('search_text')
+        return self._get_near_main(s)
+
+    def get_json(self):
+        s = self.request.form.get("search_text")
+        if s is None:
+            return None
+        self.request.response.setHeader("Content-type", "application/json")
+        return json.dumps({'s':list(self._get_near_main(s))})
