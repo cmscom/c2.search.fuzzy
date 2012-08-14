@@ -70,7 +70,8 @@
         </form>
 
 
-        <div class="fuzzySuggestion" i18n:translate="fuzzy_search_suggestion">Fuzzy Search Suggestion:
+        <div id="fuzzySuggestion" i18n:translate="fuzzy_search_suggestion"
+                style="display: none">Fuzzy Search Suggestion:
                 <span id="fuzzy-search-suggestion"></span>
         </div>
 
@@ -90,6 +91,9 @@
                 suggestion_obj.append(
                     $("<span>").html("&nbsp;&nbsp;"))
             }}
+        if (result_list.length != 0){
+            $("#fuzzySuggestion").css({display:"block"})
+        }
     }
     function get_suggestion() {
         var url = "http://localhost:8080/Plone4/fuzzy-search";

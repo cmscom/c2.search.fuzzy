@@ -8,13 +8,22 @@ from Products.CMFCore.utils import UniqueObject
 from OFS.SimpleItem import SimpleItem
 from Globals import InitializeClass
 
-import MeCab
-from c2.splitter.mecabja.mecab import get_wakati_only_part
+try:
+    import MeCab
+    from c2.splitter.mecabja.mecab import get_wakati_only_part
+    HAS_MECAB = True
+except ImportError:
+    HAS_MECAB =False
 
 def _s_uni(s):
     if not isinstance(s, unicode):
         s = s.decode('utf-8')
     return s
+
+def _normalize(s):
+    su = _s_uni(s)
+    su_lower = su.lower()
+    return su_lower
 
 class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
     """
@@ -30,7 +39,7 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
     def add(self, y, x):
         assert isinstance(x, unicode)
         assert isinstance(y, unicode)
-        if len(y) < 2: # ignore if less than 3 character
+        if len(y) < 3: # ignore if less than 3 character
             return None
         words_tuple = self.words
         if y not in self.get_all_yomi():
@@ -68,16 +77,28 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
         return len(self.words)
 
     def wakati_part(self, txt, part=["名詞", "動詞"]):
-        part_adaptor = MeCab.Tagger()
-        return get_wakati_only_part(txt, adaptor=part_adaptor, part=part)
+        if HAS_MECAB:
+            part_adaptor = MeCab.Tagger()
+            return get_wakati_only_part(txt, adaptor=part_adaptor, part=part)
+        else:
+            return ((t, t) for t in _normalize(txt).split())
+
+    def _sub_process(self, txt):
+        for p, y in self.wakati_part(txt):
+            if p:
+                #TODO: use NLTK if ascii
+                yomi = _normalize(y) #To base form
+                prototype = _s_uni(p)
+                yield yomi, prototype
 
     def _process(self, text):
         if isinstance(text, basestring):
             txt = text
         else:
             txt = ' '.join(text)
-        return ((_s_uni(y), _s_uni(p)) for p, y in
-                            self.wakati_part(txt) if p)
+        return self._sub_process(txt)
+#        ((_normalize(y), _s_uni(p)) for p, y in
+#                            self.wakati_part(txt) if p)
 
     def _get_all_indexes_text(self):
         catalog = getToolByName(self, "portal_catalog")
