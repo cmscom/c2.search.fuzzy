@@ -84,15 +84,14 @@
         var result_list = d['s']
         for (i = 0; i < result_list.length; i++){
             var result = result_list[i]
-            if (search_text != result){
-                var search_url = base_url + "/search?SearchableText=" + result
-                suggestion_obj.append(
+            var search_url = base_url + "/search?SearchableText=" + result
+            suggestion_obj.append(
                     $("<a>").html(result).attr("href", search_url))
-                suggestion_obj.append(
+            suggestion_obj.append(
                     $("<span>").html("&nbsp;&nbsp;"))
-            }}
+            }
         if (result_list.length != 0){
-            $("#fuzzySuggestion").css({display:"block"})
+            $("#fuzzySuggestion").css({display:"block"});
         }
     }
     function get_suggestion() {

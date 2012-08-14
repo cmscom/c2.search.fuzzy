@@ -27,7 +27,6 @@ setup(name='c2.search.fuzzy',
           'setuptools',
           # -*- Extra requirements: -*-
           'c2.splitter.mecabja',
-          'python-Levenshtein',
       ],
       entry_points="""
       # -*- Entry points: -*-

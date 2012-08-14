@@ -10,7 +10,7 @@ import c2.splitter.mecabja.mecab
 from c2.splitter.mecabja.mecab import get_wakati_only_part
 from c2.search.fuzzy.StringMatcher import StringMatcher
 from c2.search.fuzzy.automata import Matcher, find_all_matches
-
+from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni
 
 class FuzzySearch(BrowserView):
     """
@@ -33,36 +33,12 @@ class FuzzySearch(BrowserView):
             return self.get_json()
         return self.template()
 
-#    def get_fuzzy_result(self):
-#        text = self.request.form.get('search_text', None)
-#        if not text:
-#            return []
-#        items = self.catalog(SearchableTextForFuzzy=text)
-#        return items
-#
-#    def get_yomi_result(self):
-#        text = self.request.form.get('search_text', None)
-#        if not text:
-#            return []
-#        items = self.catalog(SearchableTextForYomi=text)
-#        return items
-
     def get_keitaiso(self):
         text = self.request.form.get('search_text', None)
         if not text:
             return []
         get_wakati_only_part = c2.splitter.mecabja.mecab.get_wakati_only_part
         return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=["名詞", "動詞"])
-
-#    def get_levenshtein_dist(self):
-#        s1 = "abc"
-#        s2 = "abd1"
-#        if not isinstance(s1, unicode):
-#            s1 = s1.decode('utf-8')
-#        if not isinstance(s2, unicode):
-#            s2 = s2.decode('utf-8')
-#        sm = StringMatcher(seq1=s1, seq2=s2)
-#        return sm.distance()
 
     def _get_near_word(self, s, k=1):
         if not isinstance(s, unicode):
@@ -72,15 +48,15 @@ class FuzzySearch(BrowserView):
         return find_all_matches(s, k, m)
 
     def _get_near_main(self, s):
-        if not isinstance(s, unicode):
-            s = s.decode('utf-8')
+        s = _s_uni(s)
         part_adaptor = MeCab.Tagger()
         ss = get_wakati_only_part(s, adaptor=part_adaptor,
             part=["名詞", "動詞"])
-        for k, y in ss:
-            for yomi in self._get_near_word(y):
+        for p, y in ss:
+            k = 1 if len(_s_uni(y)) < 8 else 2
+            for yomi in self._get_near_word(y, k=k):
                 for word in self.fuzzy_tool.get_all_dic().get(yomi, []):
-                    if word:
+                    if word and word.lower() != _s_uni(p).lower(): # if not is same word
                         yield word
 
     def get_near(self):
@@ -92,4 +68,4 @@ class FuzzySearch(BrowserView):
         if s is None:
             return None
         self.request.response.setHeader("Content-type", "application/json")
-        return json.dumps({'s':list(self._get_near_main(s))})
+        return json.dumps({'s':list(set(self._get_near_main(s)))})
