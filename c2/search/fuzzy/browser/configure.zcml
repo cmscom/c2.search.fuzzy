@@ -1,7 +1,8 @@
 <configure
-        xmlns="http://namespaces.zope.org/zope"
-        xmlns:browser="http://namespaces.zope.org/browser"
-        i18n_domain="c2.search.fuzzy">
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:zcml="http://namespaces.zope.org/zcml"
+    xmlns:browser="http://namespaces.zope.org/browser"
+    i18n_domain="c2.search.fuzzy">
 
     <browser:page
             name="fuzzy-search"
@@ -9,5 +10,12 @@
             class=".fuzzy_search.FuzzySearch"
             permission="zope2.View" />
 
+    <configure zcml:condition="installed plone.app.controlpanel">
+        <browser:page
+                name="fuzzy-search-controlpanel"
+                for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+                class=".controlpanel.FuzzySearchPanel"
+                permission="cmf.ManagePortal" />
+    </configure>
 
 </configure>

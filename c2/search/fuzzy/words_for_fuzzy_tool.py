@@ -88,7 +88,7 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
             if p:
                 #TODO: use NLTK if ascii
                 yomi = _normalize(y) #To base form
-                prototype = _s_uni(p)
+                prototype = _s_uni(p.lower())
                 yield yomi, prototype
 
     def _process(self, text):
@@ -97,8 +97,6 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
         else:
             txt = ' '.join(text)
         return self._sub_process(txt)
-#        ((_normalize(y), _s_uni(p)) for p, y in
-#                            self.wakati_part(txt) if p)
 
     def _get_all_indexes_text(self):
         catalog = getToolByName(self, "portal_catalog")
