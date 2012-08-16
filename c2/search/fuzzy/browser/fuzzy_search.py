@@ -8,7 +8,6 @@ from Products.CMFCore.utils import getToolByName
 import MeCab
 import c2.splitter.mecabja.mecab
 from c2.splitter.mecabja.mecab import get_wakati_only_part
-from c2.search.fuzzy.StringMatcher import StringMatcher
 from c2.search.fuzzy.automata import Matcher, find_all_matches
 from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni
 
