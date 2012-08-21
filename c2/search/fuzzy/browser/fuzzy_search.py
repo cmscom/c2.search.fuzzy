@@ -11,6 +11,27 @@ from c2.splitter.mecabja.mecab import get_wakati_only_part
 from c2.search.fuzzy.automata import Matcher, find_all_matches
 from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni
 
+def _get_near_word(tool, s, k=1):
+    if not isinstance(s, unicode):
+        s = s.decode('utf-8')
+    words = tool.get_all_yomi()
+    m = Matcher(words)
+    return find_all_matches(s, k, m)
+
+def get_near_main(tool, s):
+    s = _s_uni(s)
+    part_adaptor = MeCab.Tagger()
+    ss = get_wakati_only_part(s, adaptor=part_adaptor,
+        part=("名詞", "動詞"))
+    for p, y in ss:
+        k = 1 if len(_s_uni(y)) < 8 else 2
+        for yomi in _get_near_word(tool, y, k=k):
+            for word in tool.get_all_dic().get(yomi, []):
+                if word and word.lower() != _s_uni(p).lower(): # if not is same word
+                    yield word
+
+
+
 class FuzzySearch(BrowserView):
     """
     """
@@ -39,24 +60,8 @@ class FuzzySearch(BrowserView):
         get_wakati_only_part = c2.splitter.mecabja.mecab.get_wakati_only_part
         return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=("名詞", "動詞"))
 
-    def _get_near_word(self, s, k=1):
-        if not isinstance(s, unicode):
-            s = s.decode('utf-8')
-        words = self.fuzzy_tool.get_all_yomi()
-        m = Matcher(words)
-        return find_all_matches(s, k, m)
-
     def _get_near_main(self, s):
-        s = _s_uni(s)
-        part_adaptor = MeCab.Tagger()
-        ss = get_wakati_only_part(s, adaptor=part_adaptor,
-            part=("名詞", "動詞"))
-        for p, y in ss:
-            k = 1 if len(_s_uni(y)) < 8 else 2
-            for yomi in self._get_near_word(y, k=k):
-                for word in self.fuzzy_tool.get_all_dic().get(yomi, []):
-                    if word and word.lower() != _s_uni(p).lower(): # if not is same word
-                        yield word
+        return get_near_main(self.fuzzy_tool, s)
 
     def get_near(self):
         s = self.request.form.get('search_text')
