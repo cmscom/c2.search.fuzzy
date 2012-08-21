@@ -76,7 +76,7 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
     def length(self):
         return len(self.words)
 
-    def wakati_part(self, txt, part=["名詞", "動詞"]):
+    def wakati_part(self, txt, part=("名詞", "動詞")):
         if HAS_MECAB:
             part_adaptor = MeCab.Tagger()
             return get_wakati_only_part(txt, adaptor=part_adaptor, part=part)
