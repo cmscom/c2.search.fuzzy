@@ -37,7 +37,7 @@ class FuzzySearch(BrowserView):
         if not text:
             return []
         get_wakati_only_part = c2.splitter.mecabja.mecab.get_wakati_only_part
-        return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=["名詞", "動詞"])
+        return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=("名詞", "動詞"))
 
     def _get_near_word(self, s, k=1):
         if not isinstance(s, unicode):
@@ -50,7 +50,7 @@ class FuzzySearch(BrowserView):
         s = _s_uni(s)
         part_adaptor = MeCab.Tagger()
         ss = get_wakati_only_part(s, adaptor=part_adaptor,
-            part=["名詞", "動詞"])
+            part=("名詞", "動詞"))
         for p, y in ss:
             k = 1 if len(_s_uni(y)) < 8 else 2
             for yomi in self._get_near_word(y, k=k):
