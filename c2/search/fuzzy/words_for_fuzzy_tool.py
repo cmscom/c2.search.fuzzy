@@ -16,11 +16,13 @@ except ImportError:
     HAS_MECAB =False
 
 def _s_uni(s):
+    assert isinstance(s, basestring)
     if not isinstance(s, unicode):
         s = s.decode('utf-8')
     return s
 
 def _normalize(s):
+    assert isinstance(s, basestring)
     su = _s_uni(s)
     su_lower = su.lower()
     return su_lower
@@ -42,7 +44,7 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
         if len(y) < 3: # ignore if less than 3 character
             return None
         words_tuple = self.words
-        if y not in self.get_all_yomi():
+        if y not in set(self.get_all_yomi()):
             bisect.insort_left(words_tuple, (y, set([x])))
             self._p_changed = True
         else:

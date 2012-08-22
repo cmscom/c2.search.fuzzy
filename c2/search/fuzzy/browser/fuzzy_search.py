@@ -12,8 +12,7 @@ from c2.search.fuzzy.automata import Matcher, find_all_matches
 from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni
 
 def _get_near_word(tool, s, k=1):
-    if not isinstance(s, unicode):
-        s = s.decode('utf-8')
+    s = _s_uni(s)
     words = tool.get_all_yomi()
     m = Matcher(words)
     return find_all_matches(s, k, m)
@@ -47,7 +46,7 @@ class FuzzySearch(BrowserView):
         super(FuzzySearch, self).__init__(context, request)
 
     def __call__(self, *args, **kw):
-        response_type = self.request.form.get('r_type')
+        response_type = self.request.form.get('r_type', '')
 #        self.base_url = getToolByName(self.context, 'portal_url')()
         if response_type.lower() == 'json':
             return self.get_json()
@@ -65,6 +64,8 @@ class FuzzySearch(BrowserView):
 
     def get_near(self):
         s = self.request.form.get('search_text')
+        if not s:
+            return []
         return self._get_near_main(s)
 
     def get_json(self):
