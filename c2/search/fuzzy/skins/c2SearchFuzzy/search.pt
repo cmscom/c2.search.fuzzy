@@ -95,7 +95,7 @@
         }
     }
     function get_suggestion() {
-        var url = "http://localhost:8080/Plone4/fuzzy-search";
+        var url = base_url + "/fuzzy-search";
         var data = {r_type : 'json', search_text : search_text};
         $.getJSON(url, data, set_fuzzy_link );
     }
