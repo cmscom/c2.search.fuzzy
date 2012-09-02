@@ -23,6 +23,10 @@ def _get_near_word(tool, s, k=1):
     return find_all_matches(s, k, m)
 
 def get_near_main(tool, s):
+    k = 1
+    sleuth_len = 8
+    long_k = 2
+    k_ja_minus = -1
     s = _s_uni(s.strip())
     part_adaptor = MeCab.Tagger()
     if HAS_MECAB:
@@ -31,12 +35,13 @@ def get_near_main(tool, s):
     else:
         ss = ((w, w) for w in _normalize(s).split())
     for p, y in ss:
-        k = 1 if len(_s_uni(y)) < 8 else 2
+        k = k if len(_s_uni(y)) < sleuth_len else long_k
+        if p != y: # is Japanese?
+            k = k + k_ja_minus
         for yomi in _get_near_word(tool, y, k=k):
             for word in tool.get_all_dic().get(yomi, []):
                 if word and word.lower() != _s_uni(p).lower(): # if not is same word
                     yield word
-
 
 
 class FuzzySearch(BrowserView):

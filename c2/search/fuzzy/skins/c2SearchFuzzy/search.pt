@@ -70,8 +70,11 @@
         </form>
 
 
-        <div id="fuzzySuggestion" i18n:translate="fuzzy_search_suggestion"
-                style="display: none">Fuzzy Search Suggestion:
+        <div id="fuzzySuggestion"
+                style="display: none">
+                <span i18n:domain="c2.search.fuzzy"
+                      i18n:translate="fuzzy_search_suggestion">
+                      Fuzzy Search Suggestion: </span>
                 <span id="fuzzy-search-suggestion"></span>
         </div>
 

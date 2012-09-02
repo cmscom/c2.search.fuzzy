@@ -36,6 +36,10 @@
         <p>Words count: <span tal:content="view/count">1230</span></p>
     </div>
 
+    <div>
+        <h2>Check page</h2>
+        <p><a href="" tal:attributes="href string:${portal_url}/@@fuzzy-search">Tool check page</a></p>
+    </div>
 </div>
 
 </body>

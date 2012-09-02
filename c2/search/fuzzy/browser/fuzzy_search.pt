@@ -26,17 +26,17 @@
             </div>
 
             <div>
-                <h2>編集距離</h2>
+                <h2 i18n:translate="Levenshtein Distance">Levenshtein Distance</h2>
                 <div tal:repeat="near view/get_near">
-                    <span tal:content="python: near">別の単語</span>
+                    <span tal:content="python: near">Other wordd</span>
                 </div>
             </div>
 
             <div>
-                <h2>形態素の実行結果</h2>
+                <h2 i18n:translate="Morphological Analysis">Morphological Analysis</h2>
                 <div tal:repeat="keitaiso view/get_keitaiso">
-                    <span tal:content="python: keitaiso[0]">名詞</span>
-                    <span tal:content="python: keitaiso[1]">よみ</span>
+                    <span tal:content="python: keitaiso[0]">Noun</span>
+                    <span tal:content="python: keitaiso[1]">Yomi</span>
                 </div>
             </div>
 
