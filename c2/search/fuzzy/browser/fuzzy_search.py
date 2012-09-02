@@ -7,7 +7,12 @@ from Products.CMFCore.utils import getToolByName
 
 import MeCab
 import c2.splitter.mecabja.mecab
-from c2.splitter.mecabja.mecab import get_wakati_only_part
+try:
+    import MeCab
+    from c2.splitter.mecabja.mecab import get_wakati_only_part
+    HAS_MECAB = True
+except ImportError:
+    HAS_MECAB =False
 from c2.search.fuzzy.automata import Matcher, find_all_matches
 from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni
 
@@ -18,10 +23,13 @@ def _get_near_word(tool, s, k=1):
     return find_all_matches(s, k, m)
 
 def get_near_main(tool, s):
-    s = _s_uni(s)
+    s = _s_uni(s.strip())
     part_adaptor = MeCab.Tagger()
-    ss = get_wakati_only_part(s, adaptor=part_adaptor,
-        part=("名詞", "動詞"))
+    if HAS_MECAB:
+        ss = get_wakati_only_part(s, adaptor=part_adaptor,
+                    part=("名詞", "動詞"))
+    else:
+        ss = ((w, w) for w in s.split())
     for p, y in ss:
         k = 1 if len(_s_uni(y)) < 8 else 2
         for yomi in _get_near_word(tool, y, k=k):
@@ -54,7 +62,7 @@ class FuzzySearch(BrowserView):
 
     def get_keitaiso(self):
         text = self.request.form.get('search_text', None)
-        if not text:
+        if not text or not HAS_MECAB:
             return []
         get_wakati_only_part = c2.splitter.mecabja.mecab.get_wakati_only_part
         return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=("名詞", "動詞"))
