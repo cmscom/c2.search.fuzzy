@@ -14,7 +14,7 @@ try:
 except ImportError:
     HAS_MECAB =False
 from c2.search.fuzzy.automata import Matcher, find_all_matches
-from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni
+from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni, _normalize
 
 def _get_near_word(tool, s, k=1):
     s = _s_uni(s)
@@ -29,7 +29,7 @@ def get_near_main(tool, s):
         ss = get_wakati_only_part(s, adaptor=part_adaptor,
                     part=("名詞", "動詞"))
     else:
-        ss = ((w, w) for w in s.split())
+        ss = ((w, w) for w in _normalize(s).split())
     for p, y in ss:
         k = 1 if len(_s_uni(y)) < 8 else 2
         for yomi in _get_near_word(tool, y, k=k):
