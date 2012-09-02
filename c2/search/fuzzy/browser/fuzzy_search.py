@@ -4,9 +4,6 @@ import json
 from Products.Five.browser import BrowserView
 from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
 from Products.CMFCore.utils import getToolByName
-
-import MeCab
-import c2.splitter.mecabja.mecab
 try:
     import MeCab
     from c2.splitter.mecabja.mecab import get_wakati_only_part
