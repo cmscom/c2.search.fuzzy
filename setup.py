@@ -26,7 +26,7 @@ setup(name='c2.search.fuzzy',
       install_requires=[
           'setuptools',
           # -*- Extra requirements: -*-
-          'c2.splitter.mecabja',
+#          'c2.splitter.mecabja',
       ],
       entry_points="""
       # -*- Entry points: -*-
