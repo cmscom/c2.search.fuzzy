@@ -126,10 +126,28 @@ class WordsForFuzzy(UniqueObject, SimpleItem, Persistent):
         for yomi, word in self._process(text):
             self.add(yomi, word)
 
+    def _add_index_all(self, index_obj):
+        self.words = index_obj
+
+    def _create_all_index_obj(self, index_data):
+        words_dict = dict()
+        for texts in index_data:
+            for yomi, word in texts:
+                assert isinstance(yomi, unicode)
+                assert isinstance(word, unicode)
+                if len(yomi) < 3: # ignore if less than 3 character
+                    continue
+                words_dict.setdefault(yomi, set()).add(word)
+        words_orderd_list = sorted((y, s) for y, s in words_dict.items())
+        return words_orderd_list
+
     def rebuild(self):
-        self.remove()
         index_data = self._get_indexes_data()
-        self._add_index(index_data)
+        index_obj = self._create_all_index_obj(index_data)
+        self.remove()
+        self._add_index_all(index_obj)
+        self._p_changed = True
+#        self._add_index(index_data)
 
 
 InitializeClass(WordsForFuzzy)
