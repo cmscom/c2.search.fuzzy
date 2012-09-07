@@ -66,7 +66,6 @@ class FuzzySearch(BrowserView):
         text = self.request.form.get('search_text', None)
         if not text or not HAS_MECAB:
             return []
-        get_wakati_only_part = c2.splitter.mecabja.mecab.get_wakati_only_part
         return get_wakati_only_part(text, adaptor=MeCab.Tagger(), part=("名詞", "動詞"))
 
     def _get_near_main(self, s):
