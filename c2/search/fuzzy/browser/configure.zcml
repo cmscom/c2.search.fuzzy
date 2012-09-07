@@ -18,4 +18,9 @@
                 permission="cmf.ManagePortal" />
     </configure>
 
+    <browser:resourceDirectory
+            name="c2.search.fuzzy"
+            directory="resource"
+            />
+
 </configure>

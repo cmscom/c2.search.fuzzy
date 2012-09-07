@@ -5,9 +5,10 @@ version = '1.0a1'
 
 setup(name='c2.search.fuzzy',
       version=version,
-      description="This proudct is fadding fuzzy search function for Plone",
+      description="This product is adding fuzzy search function for Plone",
       long_description=open("README.txt").read() + "\n" +
-                       open(os.path.join("docs", "HISTORY.txt")).read(),
+                       open(os.path.join("docs", "HISTORY.txt")).read()+ "\n" +
+                       open(os.path.join("docs", "INSTALL.txt")).read(),
       # Get more strings from
       # http://pypi.python.org/pypi?:action=list_classifiers
       classifiers=[
