@@ -1,9 +1,13 @@
 #!/usr/bin/env python
 # encoding: utf-8
+from time import time
 import json
 from Products.Five.browser import BrowserView
 from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
 from Products.CMFCore.utils import getToolByName
+from plone.memoize import ram
+from plone.memoize.interfaces import ICacheChooser
+from plone.memoize import volatile
 try:
     import MeCab
     from c2.splitter.mecabja.mecab import get_wakati_only_part
@@ -12,6 +16,61 @@ except ImportError:
     HAS_MECAB =False
 from c2.search.fuzzy.automata import Matcher, find_all_matches
 from c2.search.fuzzy.words_for_fuzzy_tool import _s_uni, _normalize
+
+try:
+    """Try to use memcached as caching storage
+    """
+    import memcache
+    MEMCACHE_AVAILABLE = True
+except ImportError:
+    """Use default caching storage
+    """
+    logger.info('ldap-cache using default cache storage')
+    MEMCACHE_AVAILABLE = False
+
+if MEMCACHE_AVAILABLE:
+    from zope.interface import directlyProvides
+    from zope.component import provideUtility
+    import threading
+    import os
+
+    thread_local = threading.local()
+    def _choose_cache(fun_name):
+        global servers
+        client=getattr(thread_local, "client", None)
+        if client is None:
+            servers=os.environ.get("MEMCACHE_SERVER",
+                "127.0.0.1:11211").split(",")
+            client=thread_local.client=memcache.Client(servers, debug=0)
+        return ram.MemcacheAdapter(client)
+    directlyProvides(_choose_cache, ICacheChooser)
+    provideUtility(_choose_cache)
+#    ram.choose_cache = _choose_cache
+
+def store_in_cache(fun, *args, **kwargs):
+    key = '%s.%s' % (fun.__module__, fun.__name__)
+    if MEMCACHE_AVAILABLE:
+        return _choose_cache(key)
+    else:
+        global_cache = ram.RAMCache()
+        global_cache.update(maxAge=86400)
+        return RAMCacheAdapter(global_cache, globalkey=key)
+
+def cache(get_key):
+    return volatile.cache(get_key, get_cache=store_in_cache)
+
+def _cache_key(func, *args, **kw):
+    cache_time = 3600 # default 300s
+    cache_time_key = time() // (cache_time)
+    return " ".join((str(cache_time_key), func.__name__, repr(args), repr(kw)))
+
+@cache(_cache_key)
+def _cached_near_word(tool, s, k):
+    print s
+    if MEMCACHE_AVAILABLE:
+        return list(_get_near_word(tool, s, k))
+    else:
+        return _get_near_word(tool, s, k)
 
 def _get_near_word(tool, s, k=1):
     s = _s_uni(s)
@@ -35,7 +94,7 @@ def get_near_main(tool, s):
         k = k if len(_s_uni(y)) < sleuth_len else long_k
         if p != y: # is Japanese?
             k = k + k_ja_minus
-        for yomi in _get_near_word(tool, y, k=k):
+        for yomi in _cached_near_word(tool, y, k=k):
             for word in tool.get_all_dic().get(yomi, []):
                 if word and word.lower() != _s_uni(p).lower(): # if not is same word
                     yield word
