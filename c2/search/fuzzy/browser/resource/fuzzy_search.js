@@ -20,11 +20,12 @@ function set_fuzzy_link(d) {
 function get_suggestion() {
     var base_url = $("base").attr('href');
     var search_text = $('#search-field input[name="SearchableText"]').val();
-    var url = base_url + "fuzzy-search";
+    var url = base_url + "@@fuzzy-search";
     if (search_text){
         var data = {r_type : 'json', search_text : search_text};
         $.getJSON(url, data, set_fuzzy_link );
     }
 }
 
-$(document).ready(function () {get_suggestion()});
+$(document).ready(get_suggestion);
+//$('form[name="searchform"]').submit(get_suggestion);
