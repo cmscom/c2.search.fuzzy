@@ -13,6 +13,7 @@ function set_fuzzy_link(d) {
         suggestion_obj.append(
             $("<span>").html("&nbsp;&nbsp;"));
     }
+    alert(result_list.length)
     if (result_list.length != 0){
         $("#fuzzySuggestion").css({display:"block"});
     }
@@ -27,5 +28,20 @@ function get_suggestion() {
     }
 }
 
+//function modiy_search_box_id() {
+//    var search_box = $("#search-field");
+//    search_box.attr("id", "search-box");
+//}
+//function reset_search_box_id(){
+//    var search_box = $("#search-box");
+//    search_box.attr("id", "search-field");
+//    $('#search-field input.searchButton').submit();
+//}
+
+//function do_search(){
+////    modiy_search_box_id();
+//    get_suggestion();
+////    reset_search_box_id();
+//}
 $(document).ready(get_suggestion);
 //$('form[name="searchform"]').submit(get_suggestion);
