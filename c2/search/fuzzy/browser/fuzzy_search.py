@@ -47,7 +47,7 @@ def get_near_main(tool, s):
     s = _s_uni(s.strip())
     if HAS_MECAB:
         part_adaptor = MeCab.Tagger()
-        ss = get_wakati_only_part(s, adaptor=part_adaptor,
+        ss = get_wakati_only_part(_normalize(s), adaptor=part_adaptor,
                     part=("名詞", "動詞"))
     else:
         ss = ((w, w) for w in _normalize(s).split())

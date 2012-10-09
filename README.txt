@@ -17,3 +17,15 @@ Japanese site
 You shuld install MeCab and c2.splitter.mecabja.
 You can find PyPI : http://pypi.python.org/pypi/c2.splitter.mecabja .
 The site has detail information.
+
+Special thanks
+-------------------
+
+- Supported by
+
+  - ike@rokujohitoma
+  - @hiratara
+
+- Referred site
+
+  - http://blog.notdot.net/2010/07/Damn-Cool-Algorithms-Levenshtein-Automata
