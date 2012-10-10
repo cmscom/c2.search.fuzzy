@@ -13,7 +13,6 @@ function set_fuzzy_link(d) {
         suggestion_obj.append(
             $("<span>").html("&nbsp;&nbsp;"));
     }
-    alert(result_list.length)
     if (result_list.length != 0){
         $("#fuzzySuggestion").css({display:"block"});
     }
