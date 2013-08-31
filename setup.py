@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 import os
 
-version = '1.0a5'
+version = '1.0a6'
 
 setup(name='c2.search.fuzzy',
       version=version,

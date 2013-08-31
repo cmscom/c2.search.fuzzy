@@ -16,6 +16,11 @@
                 for="Products.CMFPlone.interfaces.IPloneSiteRoot"
                 class=".controlpanel.FuzzySearchPanel"
                 permission="cmf.ManagePortal" />
+        <browser:page
+                name="fuzzy-search-db-setting"
+                for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+                class=".db_setting.FuzzySearchDBSetting"
+                permission="cmf.ManagePortal" />
     </configure>
 
     <browser:resourceDirectory
