@@ -32,5 +32,10 @@
               zope.lifecycleevent.IObjectModifiedEvent"
          handler=".events.words_store_for_fuzzy_search"
             />
+    <subscriber
+         zcml:condition="installed plone.registry"
+         for="plone.registry.interfaces.IRecordModifiedEvent"
+         handler=".events.db_connection_setting_update"
+            />
 
 </configure>
