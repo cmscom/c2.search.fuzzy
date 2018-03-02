@@ -1,7 +1,6 @@
 # coding: utf-8
 
 import bisect
-import sqlite3
 from persistent import Persistent
 
 from Products.CMFCore.utils import getToolByName
@@ -18,7 +17,7 @@ except ImportError:
 
 try:
     import sqlalchemy
-    import sqlite3
+    import psycopg2
     USE_SQL = True
 except ImportError:
     USE_SQL = False
@@ -28,6 +27,7 @@ if USE_SQL:
     from sqlalchemy import MetaData
     from sqlalchemy import create_engine
     from c2.search.fuzzy.words_for_fuzzy_model import Base
+
 
 def _s_uni(s):
     assert isinstance(s, basestring)
@@ -175,10 +175,10 @@ class WordsForFuzzyBySQL(FuzzyBase):
     plone_tool = 1
 
     def __init__(self):
-        engine = self.get_engine()
-        if engine:
-            self.init_db(engine)
-            session = self.get_session(engine)
+        # engine = self.get_engine()
+        # if engine:
+        #     self.init_db(engine)
+        #     session = self.get_session(engine)
 
         # cursor = con.cursor()
         # table = con.execute("""PRAGMA table_info(words)""")
@@ -195,20 +195,20 @@ class WordsForFuzzyBySQL(FuzzyBase):
         # self.db_session = session
         super(WordsForFuzzyBySQL, self).__init__()
 
-    def get_engine(self):
-        if not USE_SQL:
-            return None
-        engine = create_engine('sqlite:////Users/terapyon/dev/plone/414/zinstance/var/fuzzy.db',
-                               echo=True)
-        return engine
-
-    def get_session(self, engine):
-        Session = sessionmaker(bind=engine)
-        return Session
-
-    def init_db(self, engine):
-        metadata = Base.metadata
-        metadata.create_all(bind=engine)
+    # def get_engine(self):
+    #     if not USE_SQL:
+    #         return None
+    #     engine = create_engine('sqlite:////Users/terapyon/dev/plone/414/zinstance/var/fuzzy.db',
+    #                            echo=True)
+    #     return engine
+    #
+    # def get_session(self, engine):
+    #     Session = sessionmaker(bind=engine)
+    #     return Session
+    #
+    # def init_db(self, engine):
+    #     metadata = Base.metadata
+    #     metadata.create_all(bind=engine)
 
 
     def add(self, y, x):

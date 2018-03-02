@@ -7,10 +7,4 @@
                i18n:attributes="title">
         <permission>Manage portal</permission>
     </configlet>
-    <configlet title="Fuzzy Search DB Settings" action_id="FuzzySearchDBSettings" appId="FuzzySearchDBSettings"
-               category="Products" condition_expr=""
-               url_expr="string:${portal_url}/@@fuzzy-search-db-setting" visible="True"
-               i18n:attributes="title">
-        <permission>Manage portal</permission>
-    </configlet>
 </object>

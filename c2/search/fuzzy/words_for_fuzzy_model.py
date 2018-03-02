@@ -18,13 +18,14 @@ class Word(Base):
     id = Column(Integer, primary_key=True)
     yomi = Column(String, unique=True)
 
-    original = relation(OriginalWord, order_by=OriginalWord.id, backref="word")
+    # original = relation("OriginalWord", order_by=OriginalWord.id, backref="word")
 
     def __init__(self, yomi):
         self.yomi = yomi
 
     def __repr__(self):
         return "<Word('%s')>" % (self.yomi,)
+
 
 class OriginalWord(Base):
     """
@@ -44,5 +45,5 @@ class OriginalWord(Base):
         self.org_word = org_word
 
     def __repr__(self):
-        return "<Word('%s', '%s')>" % (self.yomi, self.org_word)
+        return "<OrgWord('%s', '%s')>" % (self.yomi, self.org_word)
 

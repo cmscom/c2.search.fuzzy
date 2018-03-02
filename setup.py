@@ -28,6 +28,11 @@ setup(name='c2.search.fuzzy',
           'setuptools',
           # -*- Extra requirements: -*-
 #          'c2.splitter.mecabja',
+#             'sqlalchemy',
+#             'zope.sqlalchemy',
+#             'z3c.saconfig',
+#             'collective.saconnect',
+#             'psycopg2',
       ],
       entry_points="""
       # -*- Entry points: -*-
