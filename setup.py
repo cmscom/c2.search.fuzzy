@@ -27,12 +27,12 @@ setup(name='c2.search.fuzzy',
       install_requires=[
           'setuptools',
           # -*- Extra requirements: -*-
-#          'c2.splitter.mecabja',
-#             'sqlalchemy',
-#             'zope.sqlalchemy',
-#             'z3c.saconfig',
-#             'collective.saconnect',
-#             'psycopg2',
+            # 'c2.splitter.mecabja',
+            # 'sqlalchemy',
+            # 'zope.sqlalchemy',
+            # 'z3c.saconfig',
+            # 'collective.saconnect',
+            # 'psycopg2',
       ],
       entry_points="""
       # -*- Entry points: -*-
