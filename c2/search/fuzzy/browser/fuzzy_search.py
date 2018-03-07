@@ -8,7 +8,7 @@ from Products.CMFCore.utils import getToolByName
 from plone.memoize import ram
 try:
     import MeCab
-    from c2.splitter.mecabja.mecab import get_wakati_only_part
+    from c2.splitter.mecabja.main import get_wakati_only_part
     HAS_MECAB = True
 except ImportError:
     HAS_MECAB =False
@@ -23,6 +23,7 @@ except ImportError:
 
 def _cache_key(func, *args, **kw):
     cache_time = 60 * 60 * 24 #86400s (1day)
+    cache_time = 60  # TODO: For test
     cache_time_key = time() // (cache_time)
     return " ".join((str(cache_time_key), func.__name__, repr(args), repr(kw)))
 
@@ -33,14 +34,18 @@ def _cached_near_word(tool, s, k):
     else:
         return _get_near_word(tool, s, k)
 
+@ram.cache(_cache_key)
+def _cached_all_yomi(tool):
+    return tool.get_all_yomi()
+
 def _get_near_word(tool, s, k=1):
     s = _s_uni(s)
-    words = tool.get_all_yomi()
+    words = _cached_all_yomi(tool)
     m = Matcher(words)
     return find_all_matches(s, k, m)
 
 def get_near_main(tool, s):
-    k = 1
+    default_k = 1
     sleuth_len = 8
     long_k = 2
     k_ja_minus = -1
@@ -52,7 +57,7 @@ def get_near_main(tool, s):
     else:
         ss = ((w, w) for w in _normalize(s).split())
     for p, y in ss:
-        k = k if len(_s_uni(y)) < sleuth_len else long_k
+        k = default_k if len(_s_uni(y)) < sleuth_len else long_k
         if p != y: # is Japanese?
             k = k + k_ja_minus
         for yomi in _cached_near_word(tool, y, k=k):
